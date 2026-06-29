@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客服工作台 - Crisp对话数据管理 Demo</title>
+
+    <!-- Ant Design CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/antd@5.12.0/dist/reset.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f0f2f5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* 统计卡片 */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 12px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .stat-value.green { color: #3f8600; }
+        .stat-value.blue { color: #1890ff; }
+        .stat-value.red { color: #cf1322; }
+
+        .stat-extra {
+            font-size: 12px;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        /* 统计数据行 */
+        .summary-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .summary-stats {
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .summary-stats span {
+            font-size: 14px;
+            color: #666;
+        }
+
+        .summary-stats strong {
+            color: #262626;
+            margin-left: 4px;
+        }
+
+        /* 主卡片 */
+        .main-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 24px;
+            color: #262626;
+        }
+
+        /* 筛选表单 */
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-item label {
+            font-size: 14px;
+            color: #262626;
+            margin-bottom: 4px;
+        }
+
+        .form-item input,
+        .form-item select {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-item input:focus,
+        .form-item select:focus {
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+            color: white;
+        }
+
+        /* 表格 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        th {
+            font-weight: 600;
+            color: #262626;
+        }
+
+        td {
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Tag样式 */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-green {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .tag-orange {
+            background: #fff7e6;
+            color: #fa8c16;
+            border: 1px solid #ffd591;
+        }
+
+        .tag-blue {
+            background: #e6f7ff;
+            color: #1890ff;
+            border: 1px solid #91d5ff;
+        }
+
+        .tag-default {
+            background: #fafafa;
+            color: #595959;
+            border: 1px solid #d9d9d9;
+        }
+
+        /* 链接按钮 */
+        .link-btn {
+            color: #1890ff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            margin-top: 16px;
+            gap: 12px;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #595959;
+        }
+
+        .pagination button {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .filter-form {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 图标 */
+        .icon {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            vertical-align: middle;
+        }
+
+        /* 模拟加载状态 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .demo-notice {
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: #1890ff;
+        }
+
+        .demo-notice strong {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Demo说明 -->
+        <div class="demo-notice">
+            <strong>📌 Demo说明：</strong> 这是Crisp对话数据导出系统的静态演示页面，展示了实际系统的界面和功能布局。数据为模拟数据，实际系统需要连接后端API和数据库。
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-title">24小时结单率</div>
+                <div class="stat-value green">40.79%</div>
+                <div class="stat-extra">24小时结单数量: 144</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">48小时结单率</div>
+                <div class="stat-value blue">60.34%</div>
+                <div class="stat-extra">48小时结单数量: 213</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">回访率</div>
+                <div class="stat-value red">45.89%</div>
+                <div class="stat-extra">未回访工单数量: 191</div>
+            </div>
+        </div>
+
+        <!-- 统计数据行 -->
+        <div class="summary-card">
+            <div class="summary-stats">
+                <span>工单数量: <strong>353</strong></span>
+                <span>结单数量: <strong>314</strong></span>
+                <span>未结单数量: <strong>39</strong></span>
+                <span>24小时结单数量: <strong>144</strong></span>
+                <span>48小时结单数量: <strong>213</strong></span>
+                <span>未回访工单数量: <strong>191</strong></span>
+            </div>
+        </div>
+
+        <!-- 主卡片 -->
+        <div class="main-card">
+            <div class="card-title">工单池</div>
+
+            <!-- 筛选表单 -->
+            <div class="filter-form">
+                <div class="form-item">
+                    <label>学员UID</label>
+                    <input type="text" placeholder="请输入UID">
+                </div>
+                <div class="form-item">
+                    <label>微信昵称</label>
+                    <input type="text" placeholder="请输入微信昵称">
+                </div>
+                <div class="form-item">
+                    <label>学员姓名</label>
+                    <input type="text" placeholder="姓名">
+                </div>
+                <div class="form-item">
+                    <label>平台工单编号</label>
+                    <input type="text" placeholder="请输入编号">
+                </div>
+                <div class="form-item" style="grid-column: span 2;">
+                    <label>工单创建时间</label>
+                    <input type="text" placeholder="开始日期 ~ 结束日期">
+                </div>
+                <div class="form-item" style="grid-column: span 2;">
+                    <label>工单结单时间</label>
+                    <input type="text" placeholder="开始日期 ~ 结束日期">
+                </div>
+                <div class="form-item">
+                    <label>工单创建人</label>
+                    <select>
+                        <option value="">请选择</option>
+                        <option value="张硕">张硕</option>
+                        <option value="王钰杰">王钰杰</option>
+                        <option value="杨明雪">杨明雪</option>
+                        <option value="Luo Shiqi">Luo Shiqi</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>工单分类</label>
+                    <select>
+                        <option value="">请选择</option>
+                        <option value="技术咨询">技术咨询</option>
+                        <option value="售后投诉">售后投诉</option>
+                        <option value="账号问题">账号问题</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>当前负责人</label>
+                    <select>
+                        <option value="">请选择</option>
+                        <option value="张硕">张硕</option>
+                        <option value="王钰杰">王钰杰</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>责任人</label>
+                    <select>
+                        <option value="">请选择</option>
+                        <option value="王经理">王经理</option>
+                        <option value="李主管">李主管</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>结单状态</label>
+                    <select>
+                        <option value="all">全部</option>
+                        <option value="resolved">已结单</option>
+                        <option value="unresolved">未结单</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>回访状态</label>
+                    <select>
+                        <option value="all">全部</option>
+                        <option value="responded">已回访</option>
+                        <option value="not_responded">未回访</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- 按钮组 -->
+            <div class="button-group">
+                <button class="btn" onclick="alert('重置功能')">重 置</button>
+                <button class="btn btn-primary" onclick="alert('查询功能')">🔍 查 询</button>
+                <button class="btn" onclick="alert('导出功能')">📊 导 出</button>
+                <button class="btn" onclick="handleSync()">🔄 同步Crisp数据</button>
+            </div>
+
+            <!-- 数据表格 -->
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>工单编号</th>
+                            <th>微信信息</th>
+                            <th>学员UID</th>
+                            <th>学员姓名</th>
+                            <th>工单创建平台</th>
+                            <th>工单创建人</th>
+                            <th>工单创建时间</th>
+                            <th>创建平台工单编号</th>
+                            <th>结单状态</th>
+                            <th>回访状态</th>
+                            <th>当前负责人</th>
+                            <th>消息数</th>
+                            <th>首次响应(秒)</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 数据将通过JavaScript动态插入 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination">
+                <div class="pagination-info">共 353 条记录</div>
+                <button disabled>上一页</button>
+                <button>1</button>
+                <button>2</button>
+                <button>3</button>
+                <button>下一页</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟数据
+        const mockData = [
+            {
+                work_order_number: '462',
+                wechat_nickname: 'Helen Chen',
+                student_uid: '8397627',
+                student_name: 'SydneyHsieh',
+                platform: '七鱼后台',
+                creator_name: '张硕',
+                created_at: '2026-06-27 19:16:12',
+                platform_order_id: '192983738',
+                result_status: '已结单',
+                response_status: '未回访',
+                person_in_charge: '张硕',
+                message_count: 15,
+                first_response_time: 120
+            },
+            {
+                work_order_number: '461',
+                wechat_nickname: 'Ciao',
+                student_uid: '8401127',
+                student_name: 'YorkZhao',
+                platform: '七鱼后台',
+                creator_name: '张硕',
+                created_at: '2026-06-27 17:48:54',
+                platform_order_id: '192974979',
+                result_status: '未结单',
+                response_status: '未回访',
+                person_in_charge: '张硕',
+                message_count: 8,
+                first_response_time: 300
+            },
+            {
+                work_order_number: '460',
+                wechat_nickname: 'Cui',
+                student_uid: '8368707',
+                student_name: 'YixinCheng',
+                platform: '七鱼后台',
+                creator_name: '王钰杰',
+                created_at: '2026-06-27 15:42:40',
+                platform_order_id: '192966133',
+                result_status: '已结单',
+                response_status: '已回访',
+                person_in_charge: '王钰杰',
+                message_count: 22,
+                first_response_time: 60
+            },
+            {
+                work_order_number: '459',
+                wechat_nickname: 'Lia',
+                student_uid: '8390427',
+                student_name: 'JohnsonOu',
+                platform: '七鱼后台',
+                creator_name: '张硕',
+                created_at: '2026-06-27 15:17:04',
+                platform_order_id: '192963453',
+                result_status: '已结单',
+                response_status: '未回访',
+                person_in_charge: '张硕',
+                message_count: 12,
+                first_response_time: 180
+            },
+            {
+                work_order_number: '458',
+                wechat_nickname: 'Mrs.Yao®',
+                student_uid: '8298178',
+                student_name: 'HenryWang',
+                platform: '七鱼后台',
+                creator_name: '杨明雪',
+                created_at: '2026-06-26 16:21:49',
+                platform_order_id: '192836323',
+                result_status: '已结单',
+                response_status: '已回访',
+                person_in_charge: '杨明雪',
+                message_count: 18,
+                first_response_time: 90
+            },
+            {
+                work_order_number: '457',
+                wechat_nickname: 'Ping',
+                student_uid: '8351821',
+                student_name: 'GilbertSun',
+                platform: '七鱼后台',
+                creator_name: 'Wang Xinyun',
+                created_at: '2026-06-25 22:02:06',
+                platform_order_id: '192726595',
+                result_status: '未结单',
+                response_status: '未回访',
+                person_in_charge: 'Wang Xinyun',
+                message_count: 5,
+                first_response_time: 450
+            },
+            {
+                work_order_number: '456',
+                wechat_nickname: '凌晨',
+                student_uid: '8352869',
+                student_name: 'BurtonZheng',
+                platform: '七鱼后台',
+                creator_name: 'Luo Shiqi',
+                created_at: '2026-06-24 12:08:12',
+                platform_order_id: '192536279',
+                result_status: '已结单',
+                response_status: '未回访',
+                person_in_charge: 'Luo Shiqi',
+                message_count: 25,
+                first_response_time: 45
+            },
+            {
+                work_order_number: '455',
+                wechat_nickname: '容柏',
+                student_uid: '8195516',
+                student_name: 'EvanJiang',
+                platform: '七鱼后台',
+                creator_name: 'Luo Shiqi',
+                created_at: '2026-06-24 11:29:14',
+                platform_order_id: '192530316',
+                result_status: '已结单',
+                response_status: '已回访',
+                person_in_charge: 'Luo Shiqi',
+                message_count: 16,
+                first_response_time: 75
+            },
+            {
+                work_order_number: '454',
+                wechat_nickname: 'Xinyu',
+                student_uid: '8341071',
+                student_name: 'JoeyLiBuda',
+                platform: '七鱼后台',
+                creator_name: '王钰杰',
+                created_at: '2026-06-23 23:16:07',
+                platform_order_id: '192441589',
+                result_status: '未结单',
+                response_status: '未回访',
+                person_in_charge: '王钰杰',
+                message_count: 9,
+                first_response_time: 360
+            },
+            {
+                work_order_number: '453',
+                wechat_nickname: 'Michael',
+                student_uid: '8287654',
+                student_name: 'MichaelLi',
+                platform: '七鱼后台',
+                creator_name: '张硕',
+                created_at: '2026-06-23 18:45:32',
+                platform_order_id: '192398765',
+                result_status: '已结单',
+                response_status: '已回访',
+                person_in_charge: '张硕',
+                message_count: 20,
+                first_response_time: 105
+            }
+        ];
+
+        // 渲染表格
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = mockData.map(row => `
+                <tr>
+                    <td>${row.work_order_number}</td>
+                    <td>${row.wechat_nickname}</td>
+                    <td>${row.student_uid}</td>
+                    <td>${row.student_name}</td>
+                    <td>${row.platform}</td>
+                    <td>${row.creator_name}</td>
+                    <td>${row.created_at}</td>
+                    <td>${row.platform_order_id}</td>
+                    <td>
+                        <span class="tag ${row.result_status === '已结单' ? 'tag-green' : 'tag-orange'}">
+                            ${row.result_status}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="tag ${row.response_status === '已回访' ? 'tag-blue' : 'tag-default'}">
+                            ${row.response_status}
+                        </span>
+                    </td>
+                    <td>${row.person_in_charge}</td>
+                    <td style="text-align: center;">${row.message_count}</td>
+                    <td style="text-align: center;">${row.first_response_time}</td>
+                    <td>
+                        <a href="javascript:void(0)" class="link-btn" onclick="handleViewAudit('${row.work_order_number}')">
+                            查看审批记录
+                        </a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 同步功能
+        function handleSync() {
+            if (confirm('确定要从Crisp同步数据吗？\n\n注意：这是Demo页面，实际系统中此功能会调用后端API从Crisp拉取最新数据。')) {
+                alert('✅ 数据同步成功！\n\n本次同步：\n- 总计: 150条\n- 成功: 148条\n- 失败: 2条');
+            }
+        }
+
+        // 查看审批记录
+        function handleViewAudit(orderNumber) {
+            alert(`工单 ${orderNumber} 的审批记录：\n\n` +
+                `1. 操作人: 张硕\n` +
+                `   操作: 创建工单\n` +
+                `   时间: 2026-06-27 19:16:12\n` +
+                `   详情: 从Crisp同步创建\n\n` +
+                `2. 操作人: 王经理\n` +
+                `   操作: 更新负责人\n` +
+                `   时间: 2026-06-27 20:30:00\n` +
+                `   详情: 从'张硕'变更为'李四'`
+            );
+        }
+
+        // 页面加载时渲染表格
+        window.onload = function() {
+            renderTable();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+.conversation-pool-container {
+  padding: 24px;
+  background-color: #f0f2f5;
+  min-height: 100vh;
+}
+
+.ant-card {
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+.ant-statistic-title {
+  font-size: 14px;
+  color: #666;
+}
+
+.ant-statistic-content {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.ant-form-inline .ant-form-item {
+  margin-bottom: 0;
+}
+
+.ant-table-wrapper {
+  margin-top: 16px;
+}
+
+/* 表格样式优化 */
+.ant-table-thead > tr > th {
+  background-color: #fafafa;
+  font-weight: 600;
+  color: #262626;
+}
+
+.ant-table-tbody > tr:hover > td {
+  background-color: #f5f5f5;
+}
+
+/* Tag样式 */
+.ant-tag {
+  border-radius: 4px;
+  font-size: 12px;
+  padding: 2px 8px;
+}
+
+/* 按钮样式 */
+.ant-btn {
+  border-radius: 4px;
+}
+
+/* 响应式调整 */
+@media (max-width: 1600px) {
+  .ant-statistic-content {
+    font-size: 24px;
+  }
+}

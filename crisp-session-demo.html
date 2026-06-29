@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crisp会话管理系统 - Demo</title>
+
+    <!-- Flatpickr CSS - 轻量级日期选择器 -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/material_blue.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+                'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+            background-color: #f0f2f5;
+            padding: 24px;
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+        }
+
+        /* 顶部信息栏 */
+        .header {
+            background: white;
+            border-radius: 8px;
+            padding: 20px 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 12px;
+        }
+
+        .header-stats {
+            display: flex;
+            gap: 32px;
+            font-size: 14px;
+        }
+
+        .header-stats span {
+            color: #666;
+        }
+
+        .header-stats strong {
+            color: #262626;
+            margin-left: 4px;
+        }
+
+        /* 筛选卡片 */
+        .filter-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .filter-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #262626;
+        }
+
+        .filter-form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-item label {
+            font-size: 14px;
+            color: #262626;
+            margin-bottom: 4px;
+        }
+
+        .form-item input,
+        .form-item select {
+            padding: 8px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .form-item input:focus,
+        .form-item select:focus {
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+
+        /* 按钮组 */
+        .button-group {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn:hover {
+            border-color: #1890ff;
+            color: #1890ff;
+        }
+
+        .btn-primary {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+
+        .btn-primary:hover {
+            background: #40a9ff;
+            border-color: #40a9ff;
+            color: white;
+        }
+
+        /* 表格卡片 */
+        .table-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .table-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .table-info {
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 表格 */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            min-width: 1600px;
+        }
+
+        thead {
+            background: #fafafa;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 14px;
+        }
+
+        th {
+            font-weight: 600;
+            color: #262626;
+            white-space: nowrap;
+        }
+
+        td {
+            color: #595959;
+        }
+
+        tbody tr:hover {
+            background: #f5f5f5;
+        }
+
+        /* Tag样式 */
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .tag-green {
+            background: #f6ffed;
+            color: #52c41a;
+            border: 1px solid #b7eb8f;
+        }
+
+        .tag-orange {
+            background: #fff7e6;
+            color: #fa8c16;
+            border: 1px solid #ffd591;
+        }
+
+        .tag-blue {
+            background: #e6f7ff;
+            color: #1890ff;
+            border: 1px solid #91d5ff;
+        }
+
+        .tag-purple {
+            background: #f9f0ff;
+            color: #722ed1;
+            border: 1px solid #d3adf7;
+        }
+
+        /* 链接按钮 */
+        .link-btn {
+            color: #1890ff;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+            margin-right: 8px;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 16px;
+        }
+
+        .pagination-info {
+            font-size: 14px;
+            color: #595959;
+        }
+
+        .pagination-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .pagination button {
+            padding: 4px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 4px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            color: #1890ff;
+            border-color: #1890ff;
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination button.active {
+            background: #1890ff;
+            color: white;
+            border-color: #1890ff;
+        }
+
+        /* Demo说明 */
+        .demo-notice {
+            background: #e6f7ff;
+            border: 1px solid #91d5ff;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+            font-size: 14px;
+            color: #1890ff;
+        }
+
+        .demo-notice strong {
+            font-weight: 600;
+        }
+
+        .demo-notice ul {
+            margin-top: 8px;
+            margin-left: 20px;
+        }
+
+        .demo-notice li {
+            margin-bottom: 4px;
+        }
+
+        /* 会话ID样式 */
+        .session-id {
+            font-family: 'Courier New', monospace;
+            background: #f5f5f5;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        /* 时间显示 */
+        .time-text {
+            white-space: nowrap;
+        }
+
+        /* 模态窗口 */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #262626;
+        }
+
+        .modal-body {
+            margin-bottom: 24px;
+        }
+
+        .modal-form-item {
+            margin-bottom: 16px;
+        }
+
+        .modal-form-item label {
+            display: block;
+            font-size: 14px;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+
+        .modal-form-item input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d9d9d9;
+            border-radius: 6px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .modal-form-item input:focus {
+            border-color: #1890ff;
+            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+        }
+
+        .modal-footer .btn {
+            min-width: 80px;
+        }
+
+        /* 响应式 */
+        @media (max-width: 1200px) {
+            .filter-form {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .filter-form {
+                grid-template-columns: 1fr;
+            }
+            .header-stats {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .modal-content {
+                width: 95%;
+                margin: 0 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Demo说明 -->
+        <div class="demo-notice">
+            <strong>📌 Crisp会话管理系统 - Demo说明</strong>
+            <ul>
+                <li>本页面整合了Crisp API的4个端点数据：对话列表、对话消息、对话详情、对话元数据</li>
+                <li>每一行显示一个完整的会话信息，包含会话ID、用户信息、消息统计、时间记录等</li>
+                <li>支持按时间周期导出、会话ID查询、用户ID筛选等功能</li>
+                <li>数据为模拟数据，实际系统需要连接Crisp API</li>
+            </ul>
+        </div>
+
+        <!-- 头部统计 -->
+        <div class="header">
+            <div class="header-title">Crisp会话管理</div>
+            <div class="header-stats">
+                <span>总会话数: <strong>328</strong></span>
+                <span>已解决: <strong>287</strong></span>
+                <span>进行中: <strong>41</strong></span>
+                <span>今日新增: <strong>23</strong></span>
+                <span>平均响应时间: <strong>2分15秒</strong></span>
+            </div>
+        </div>
+
+        <!-- 筛选表单 -->
+        <div class="filter-card">
+            <div class="filter-title">筛选条件</div>
+            <div class="filter-form">
+                <div class="form-item">
+                    <label>会话ID (Session ID)</label>
+                    <input type="text" placeholder="输入完整或部分会话ID">
+                </div>
+                <div class="form-item">
+                    <label>用户ID (User ID)</label>
+                    <input type="text" placeholder="输入用户ID">
+                </div>
+                <div class="form-item">
+                    <label>用户昵称</label>
+                    <input type="text" placeholder="输入用户昵称">
+                </div>
+                <div class="form-item">
+                    <label>用户邮箱</label>
+                    <input type="text" placeholder="输入邮箱地址">
+                </div>
+                <div class="form-item" style="grid-column: span 2;">
+                    <label>会话创建时间</label>
+                    <input type="text" id="dateRangePicker" placeholder="点击选择日期范围" readonly style="cursor: pointer;">
+                </div>
+                <div class="form-item">
+                    <label>会话状态</label>
+                    <select>
+                        <option value="">全部</option>
+                        <option value="resolved">已解决 (Resolved)</option>
+                        <option value="unresolved">进行中 (Unresolved)</option>
+                        <option value="pending">待处理 (Pending)</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>当前受理人</label>
+                    <select>
+                        <option value="">全部</option>
+                        <option value="张硕">张硕</option>
+                        <option value="王钰杰">王钰杰</option>
+                        <option value="杨明雪">杨明雪</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>消息数量</label>
+                    <select>
+                        <option value="">全部</option>
+                        <option value="1-5">1-5条</option>
+                        <option value="6-10">6-10条</option>
+                        <option value="11-20">11-20条</option>
+                        <option value="20+">20条以上</option>
+                    </select>
+                </div>
+                <div class="form-item">
+                    <label>自定义标签</label>
+                    <select>
+                        <option value="">全部</option>
+                        <option value="vip">VIP客户</option>
+                        <option value="urgent">紧急</option>
+                        <option value="tech-support">技术支持</option>
+                        <option value="billing">账单问题</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn" onclick="handleReset()">重 置</button>
+                <button class="btn btn-primary" onclick="handleSearch()">🔍 查 询</button>
+                <button class="btn" onclick="handleExport()">📊 按周期导出</button>
+                <button class="btn" onclick="handleSync()">🔄 同步Crisp数据</button>
+            </div>
+        </div>
+
+        <!-- 数据表格 -->
+        <div class="table-card">
+            <div class="table-actions">
+                <div class="table-info">
+                    显示 1-10 条，共 328 条会话记录
+                </div>
+                <div class="button-group">
+                    <button class="btn" onclick="handleBatchExport()">批量导出选中</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th><input type="checkbox" onclick="toggleSelectAll(this)"></th>
+                            <th>会话ID</th>
+                            <th>用户ID</th>
+                            <th>用户昵称</th>
+                            <th>用户邮箱</th>
+                            <th>当前受理人</th>
+                            <th>会话创建时间</th>
+                            <th>最后更新时间</th>
+                            <th>会话时长</th>
+                            <th>消息数</th>
+                            <th>首次响应</th>
+                            <th>会话状态</th>
+                            <th>标签</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- 数据将通过JavaScript动态插入 -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- 分页 -->
+            <div class="pagination">
+                <div class="pagination-info">共 328 条记录 | 每页 10 条</div>
+                <div class="pagination-btns">
+                    <button disabled>上一页</button>
+                    <button class="active">1</button>
+                    <button>2</button>
+                    <button>3</button>
+                    <button>...</button>
+                    <button>33</button>
+                    <button>下一页</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 按周期导出模态窗口 -->
+    <div class="modal-overlay" id="exportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                📊 按周期导出
+            </div>
+            <div class="modal-body">
+                <div class="modal-form-item">
+                    <label>选择导出时间范围</label>
+                    <input type="text" id="exportDatePicker" placeholder="点击选择开始和结束日期" readonly>
+                </div>
+                <div style="font-size: 14px; color: #8c8c8c; margin-top: 12px;">
+                    <strong>导出内容包括：</strong>
+                    <ul style="margin-top: 8px; margin-left: 20px;">
+                        <li>会话基本信息（Session ID、用户信息）</li>
+                        <li>完整消息记录（对话内容）</li>
+                        <li>会话元数据（自定义字段）</li>
+                        <li>时间统计（创建时间、响应时间、处理时长）</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn" onclick="closeExportModal()">取消</button>
+                <button class="btn btn-primary" onclick="confirmExport()">📥 导出</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 模拟Crisp会话数据（整合4个API的数据）
+        const mockSessions = [
+            {
+                session_id: 'session_8df7a9b2c4e1',
+                user_id: 'user_8397627',
+                user_nickname: 'Helen Chen',
+                user_email: 'helen.chen@example.com',
+                assigned_to: '张硕',
+                created_at: '2026-06-27 19:16:12',
+                updated_at: '2026-06-27 20:45:33',
+                duration: '1小时29分',
+                message_count: 15,
+                first_response: '2分钟',
+                status: 'resolved',
+                tags: ['VIP客户', '技术支持']
+            },
+            {
+                session_id: 'session_7bc3f4e5d6a2',
+                user_id: 'user_8401127',
+                user_nickname: 'Ciao',
+                user_email: 'ciao@example.com',
+                assigned_to: '张硕',
+                created_at: '2026-06-27 17:48:54',
+                updated_at: '2026-06-27 18:22:18',
+                duration: '33分钟',
+                message_count: 8,
+                first_response: '5分钟',
+                status: 'unresolved',
+                tags: ['账单问题']
+            },
+            {
+                session_id: 'session_9ab4c2d1e3f8',
+                user_id: 'user_8368707',
+                user_nickname: 'Cui',
+                user_email: 'cui.yixin@example.com',
+                assigned_to: '王钰杰',
+                created_at: '2026-06-27 15:42:40',
+                updated_at: '2026-06-27 16:28:15',
+                duration: '45分钟',
+                message_count: 22,
+                first_response: '1分钟',
+                status: 'resolved',
+                tags: ['VIP客户']
+            },
+            {
+                session_id: 'session_5ef6d8a9b7c3',
+                user_id: 'user_8390427',
+                user_nickname: 'Lia',
+                user_email: 'lia.johnson@example.com',
+                assigned_to: '张硕',
+                created_at: '2026-06-27 15:17:04',
+                updated_at: '2026-06-27 15:58:22',
+                duration: '41分钟',
+                message_count: 12,
+                first_response: '3分钟',
+                status: 'resolved',
+                tags: ['技术支持']
+            },
+            {
+                session_id: 'session_3cd9e2f1a4b6',
+                user_id: 'user_8298178',
+                user_nickname: 'Mrs.Yao®',
+                user_email: 'yao.henry@example.com',
+                assigned_to: '杨明雪',
+                created_at: '2026-06-26 16:21:49',
+                updated_at: '2026-06-26 17:15:33',
+                duration: '53分钟',
+                message_count: 18,
+                first_response: '1分30秒',
+                status: 'resolved',
+                tags: ['VIP客户', '紧急']
+            },
+            {
+                session_id: 'session_2fb7a8c4d9e1',
+                user_id: 'user_8351821',
+                user_nickname: 'Ping',
+                user_email: 'ping.gilbert@example.com',
+                assigned_to: 'Wang Xinyun',
+                created_at: '2026-06-25 22:02:06',
+                updated_at: '2026-06-25 22:35:41',
+                duration: '33分钟',
+                message_count: 5,
+                first_response: '7分30秒',
+                status: 'unresolved',
+                tags: []
+            },
+            {
+                session_id: 'session_8ae3d7f2c1b9',
+                user_id: 'user_8352869',
+                user_nickname: '凌晨',
+                user_email: 'lingchen.burton@example.com',
+                assigned_to: 'Luo Shiqi',
+                created_at: '2026-06-24 12:08:12',
+                updated_at: '2026-06-24 13:22:45',
+                duration: '1小时14分',
+                message_count: 25,
+                first_response: '45秒',
+                status: 'resolved',
+                tags: ['技术支持', '紧急']
+            },
+            {
+                session_id: 'session_6bf9c3e8d4a7',
+                user_id: 'user_8195516',
+                user_nickname: '容柏',
+                user_email: 'rongbai.evan@example.com',
+                assigned_to: 'Luo Shiqi',
+                created_at: '2026-06-24 11:29:14',
+                updated_at: '2026-06-24 12:05:38',
+                duration: '36分钟',
+                message_count: 16,
+                first_response: '1分15秒',
+                status: 'resolved',
+                tags: ['VIP客户']
+            },
+            {
+                session_id: 'session_4da7e5f3b2c8',
+                user_id: 'user_8341071',
+                user_nickname: 'Xinyu',
+                user_email: 'xinyu.joey@example.com',
+                assigned_to: '王钰杰',
+                created_at: '2026-06-23 23:16:07',
+                updated_at: '2026-06-24 00:02:33',
+                duration: '46分钟',
+                message_count: 9,
+                first_response: '6分钟',
+                status: 'unresolved',
+                tags: ['账单问题']
+            },
+            {
+                session_id: 'session_1ec8b6d9f4a5',
+                user_id: 'user_8287654',
+                user_nickname: 'Michael',
+                user_email: 'michael.li@example.com',
+                assigned_to: '张硕',
+                created_at: '2026-06-23 18:45:32',
+                updated_at: '2026-06-23 19:38:17',
+                duration: '52分钟',
+                message_count: 20,
+                first_response: '1分45秒',
+                status: 'resolved',
+                tags: ['VIP客户', '技术支持']
+            }
+        ];
+
+        // 渲染表格
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = mockSessions.map((row, index) => `
+                <tr>
+                    <td><input type="checkbox" data-session="${row.session_id}"></td>
+                    <td>
+                        <span class="session-id" title="${row.session_id}">
+                            ${row.session_id.substring(0, 20)}...
+                        </span>
+                    </td>
+                    <td>${row.user_id}</td>
+                    <td>${row.user_nickname}</td>
+                    <td>${row.user_email}</td>
+                    <td>${row.assigned_to}</td>
+                    <td class="time-text">${row.created_at}</td>
+                    <td class="time-text">${row.updated_at}</td>
+                    <td>${row.duration}</td>
+                    <td style="text-align: center;">${row.message_count}</td>
+                    <td>${row.first_response}</td>
+                    <td>
+                        <span class="tag ${row.status === 'resolved' ? 'tag-green' : 'tag-orange'}">
+                            ${row.status === 'resolved' ? '已解决' : '进行中'}
+                        </span>
+                    </td>
+                    <td>
+                        ${row.tags.map(tag => {
+                            let color = 'tag-blue';
+                            if (tag === 'VIP客户') color = 'tag-purple';
+                            if (tag === '紧急') color = 'tag-orange';
+                            return `<span class="tag ${color}" style="margin-right: 4px;">${tag}</span>`;
+                        }).join('')}
+                    </td>
+                    <td>
+                        <a href="javascript:void(0)" class="link-btn" onclick="viewMessages('${row.session_id}')">
+                            查看消息
+                        </a>
+                        <a href="javascript:void(0)" class="link-btn" onclick="viewMetadata('${row.session_id}')">
+                            查看元数据
+                        </a>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // 全选功能
+        function toggleSelectAll(checkbox) {
+            const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = checkbox.checked);
+        }
+
+        // 重置筛选
+        function handleReset() {
+            document.querySelectorAll('.filter-form input, .filter-form select').forEach(el => {
+                el.value = '';
+            });
+            alert('✅ 筛选条件已重置');
+        }
+
+        // 查询
+        function handleSearch() {
+            alert('🔍 查询功能\n\n实际系统中会根据筛选条件调用后端API：\n' +
+                  'GET /api/crisp/sessions?user_id=xxx&status=xxx&start_date=xxx');
+        }
+
+        // 按周期导出
+        let exportModalDatePicker = null;
+
+        function handleExport() {
+            // 显示模态窗口
+            document.getElementById('exportModal').classList.add('active');
+
+            // 初始化日期选择器（如果还没有初始化）
+            if (!exportModalDatePicker) {
+                const exportInput = document.getElementById('exportDatePicker');
+                exportModalDatePicker = flatpickr(exportInput, {
+                    mode: 'range',
+                    dateFormat: 'Y-m-d',
+                    defaultDate: [new Date(new Date().getTime() - 7*24*60*60*1000), new Date()],
+                    locale: {
+                        firstDayOfWeek: 1,
+                        weekdays: {
+                            shorthand: ['日', '一', '二', '三', '四', '五', '六'],
+                            longhand: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+                        },
+                        months: {
+                            shorthand: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                            longhand: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+                        },
+                        rangeSeparator: ' 至 '
+                    },
+                    maxDate: 'today'
+                });
+            }
+        }
+
+        // 关闭导出模态窗口
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.remove('active');
+        }
+
+        // 确认导出
+        function confirmExport() {
+            const dateInput = document.getElementById('exportDatePicker');
+            const dateRange = dateInput.value;
+
+            if (!dateRange || dateRange.indexOf(' 至 ') === -1) {
+                alert('⚠️ 请先选择导出时间范围');
+                return;
+            }
+
+            const [startDate, endDate] = dateRange.split(' 至 ');
+
+            // 关闭模态窗口
+            closeExportModal();
+
+            // 显示导出信息
+            alert(`✅ 导出请求已提交\n\n` +
+                  `时间范围: ${startDate} ~ ${endDate}\n\n` +
+                  '实际系统中会调用API：\n' +
+                  `POST /api/crisp/export\n` +
+                  `body: { start_date: "${startDate}", end_date: "${endDate}" }\n\n` +
+                  '系统将生成包含以下内容的Excel文件：\n' +
+                  '✓ 会话基本信息（Session ID、用户信息）\n' +
+                  '✓ 完整消息记录（对话内容）\n' +
+                  '✓ 会话元数据（自定义字段、标签）\n' +
+                  '✓ 时间统计（创建时间、响应时间、处理时长）');
+        }
+
+        // 日期格式化函数
+        function formatDate(date) {
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            return `${year}-${month}-${day}`;
+        }
+
+        // 点击模态窗口外部关闭
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('exportModal');
+            if (e.target === modal) {
+                closeExportModal();
+            }
+        });
+
+        // 同步数据
+        function handleSync() {
+            if (confirm('🔄 确定要从Crisp同步数据吗？\n\n' +
+                       '同步过程：\n' +
+                       '1. 调用 List Conversations 获取会话列表\n' +
+                       '2. 遍历每个 session_id\n' +
+                       '3. 并行调用：\n' +
+                       '   - Get Messages (获取消息)\n' +
+                       '   - Get Conversation (获取详情)\n' +
+                       '   - Get Metas (获取元数据)\n' +
+                       '4. 整合数据并存储到数据库')) {
+
+                // 模拟同步过程
+                const startTime = Date.now();
+                setTimeout(() => {
+                    const endTime = Date.now();
+                    const duration = ((endTime - startTime) / 1000).toFixed(1);
+                    alert(`✅ 数据同步成功！\n\n` +
+                          `耗时: ${duration}秒\n` +
+                          `同步会话数: 150\n` +
+                          `成功: 148\n` +
+                          `失败: 2\n\n` +
+                          `失败的会话ID:\n` +
+                          `- session_abc123 (超时)\n` +
+                          `- session_def456 (权限不足)`);
+                }, 1500);
+            }
+        }
+
+        // 批量导出选中
+        function handleBatchExport() {
+            const selected = Array.from(document.querySelectorAll('tbody input[type="checkbox"]:checked'));
+            if (selected.length === 0) {
+                alert('⚠️ 请先选择要导出的会话');
+                return;
+            }
+
+            const sessionIds = selected.map(cb => cb.dataset.session);
+            alert(`📊 批量导出选中会话\n\n` +
+                  `选中数量: ${selected.length}\n\n` +
+                  `会话ID列表:\n${sessionIds.slice(0, 3).join('\n')}\n...\n\n` +
+                  `实际系统中会调用API：\n` +
+                  `POST /api/crisp/batch-export\n` +
+                  `body: { session_ids: [...] }`);
+        }
+
+        // 查看消息
+        function viewMessages(sessionId) {
+            alert(`💬 查看会话消息\n\n` +
+                  `会话ID: ${sessionId}\n\n` +
+                  `实际系统中会调用Crisp API：\n` +
+                  `GET /v1/website/{website_id}/conversation/${sessionId}/messages\n\n` +
+                  `返回完整的对话记录：\n` +
+                  `- 消息内容\n` +
+                  `- 发送者（user/operator）\n` +
+                  `- 时间戳\n` +
+                  `- 消息类型（text/file/image）`);
+        }
+
+        // 查看元数据
+        function viewMetadata(sessionId) {
+            alert(`📋 查看会话元数据\n\n` +
+                  `会话ID: ${sessionId}\n\n` +
+                  `实际系统中会调用Crisp API：\n` +
+                  `GET /v1/website/{website_id}/conversation/${sessionId}/meta\n\n` +
+                  `元数据包括：\n` +
+                  `- 自定义字段（custom fields）\n` +
+                  `- 标签（tags）\n` +
+                  `- 用户IP地址\n` +
+                  `- 浏览器信息\n` +
+                  `- 地理位置`);
+        }
+
+        // 页面加载时渲染表格
+        window.onload = function() {
+            renderTable();
+            initializeDatePicker();
+        };
+
+        // 初始化筛选表单的日期选择器
+        function initializeDatePicker() {
+            const dateInput = document.getElementById('dateRangePicker');
+
+            flatpickr(dateInput, {
+                mode: 'range',
+                dateFormat: 'Y-m-d',
+                locale: {
+                    firstDayOfWeek: 1,
+                    weekdays: {
+                        shorthand: ['日', '一', '二', '三', '四', '五', '六'],
+                        longhand: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
+                    },
+                    months: {
+                        shorthand: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+                        longhand: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
+                    },
+                    rangeSeparator: ' 至 '
+                },
+                maxDate: 'today'
+            });
+        }
+    </script>
+
+    <!-- Flatpickr JS -->
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+</body>
+</html>

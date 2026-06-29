@@ -1,0 +1,267 @@
+Crisp对话数据导出系统 - 项目结构
+=====================================
+
+crisp-export-demo/
+│
+├── 📘 核心文档
+│   ├── README.md                    # 项目概览与快速开始指南
+│   ├── PROJECT_SUMMARY.md           # 项目技术总结文档
+│   ├── DEPLOYMENT.md                # 生产环境部署指南
+│   ├── USAGE.md                     # 功能使用手册
+│   └── STRUCTURE.txt                # 项目结构说明（本文件）
+│
+├── 🚀 启动脚本
+│   ├── quick-start.sh               # 一键启动脚本（自动安装依赖并启动服务）
+│   └── stop.sh                      # 停止所有服务
+│
+├── 📋 API设计文档
+│   └── api-design/
+│       └── data-structure.md        # 数据模型、接口设计、字段映射
+│
+├── 🔧 后端服务 (backend/)
+│   ├── package.json                 # 后端依赖配置
+│   ├── server.js                    # Express主服务入口
+│   ├── .env.example                 # 环境变量模板
+│   │
+│   ├── routes/                      # API路由层
+│   │   └── conversations.js         # 工单相关API路由
+│   │       ├── POST /api/crisp/sync            (同步数据)
+│   │       ├── GET  /api/conversations         (查询工单)
+│   │       ├── GET  /api/conversations/statistics (统计数据)
+│   │       ├── POST /api/conversations/export  (导出Excel)
+│   │       └── GET  /api/conversations/:id/audit-logs (审批记录)
+│   │
+│   ├── services/                    # 业务逻辑层
+│   │   └── crispService.js          # Crisp API封装服务
+│   │       ├── listConversations()        (列出对话)
+│   │       ├── getMessages()              (获取消息)
+│   │       ├── getConversation()          (获取对话详情)
+│   │       ├── getConversationMetas()     (获取元数据)
+│   │       ├── fetchCompleteConversationData() (整合完整数据)
+│   │       └── syncConversations()        (批量同步)
+│   │
+│   └── database/                    # 数据库相关
+│       └── schema.sql               # PostgreSQL表结构定义
+│           ├── crisp_conversations        (主表)
+│           ├── conversation_audit_logs    (审批记录)
+│           ├── sync_logs                  (同步日志)
+│           └── v_* 视图                   (统计视图)
+│
+├── 🎨 前端界面 (frontend/)
+│   ├── package.json                 # 前端依赖配置
+│   ├── vite.config.js               # Vite构建配置
+│   ├── index.html                   # HTML入口文件
+│   │
+│   └── src/
+│       ├── main.jsx                 # React应用入口
+│       ├── App.jsx                  # 根组件
+│       ├── App.css                  # 全局样式
+│       ├── index.css                # 基础样式
+│       │
+│       └── pages/                   # 页面组件
+│           ├── ConversationPool.jsx # 工单池主页面
+│           │   ├── 统计卡片区 (24h/48h结单率、回访率)
+│           │   ├── 筛选表单区 (10+筛选字段)
+│           │   ├── 操作按钮区 (查询、重置、导出、同步)
+│           │   └── 数据表格区 (分页、排序、操作列)
+│           │
+│           └── ConversationPool.css # 页面样式
+│
+└── 📊 日志目录 (logs/) - 运行时自动生成
+    ├── backend.log                  # 后端运行日志
+    ├── frontend.log                 # 前端运行日志
+    ├── backend.pid                  # 后端进程ID
+    └── frontend.pid                 # 前端进程ID
+
+
+======================
+关键文件说明
+======================
+
+1. 后端核心文件
+   ├── server.js (150行)
+   │   - Express服务器配置
+   │   - CORS中间件
+   │   - 路由挂载
+   │   - 错误处理
+   │   - (可选) 定时同步任务
+   │
+   ├── services/crispService.js (250行)
+   │   - Crisp API的完整封装
+   │   - 数据整合逻辑
+   │   - 并发控制
+   │   - 错误重试
+   │
+   ├── routes/conversations.js (200行)
+   │   - 5个主要API端点
+   │   - 请求参数验证
+   │   - 数据库查询（Mock数据）
+   │   - Excel导出逻辑
+   │
+   └── database/schema.sql (300行)
+       - 3个主表定义
+       - 10+索引
+       - 3个统计视图
+       - 示例数据函数
+
+2. 前端核心文件
+   ├── ConversationPool.jsx (400行)
+   │   - 统计卡片组件
+   │   - 复杂筛选表单（12个字段）
+   │   - Ant Design Table配置
+   │   - 状态管理 (useState)
+   │   - API调用封装
+   │
+   └── vite.config.js
+       - 开发服务器配置
+       - API代理到后端
+       - 热更新配置
+
+3. 文档文件
+   ├── README.md (600行)
+   │   - 快速开始指南
+   │   - 功能特性说明
+   │   - 技术栈介绍
+   │   - 故障排查
+   │
+   ├── DEPLOYMENT.md (500行)
+   │   - 数据库安装配置
+   │   - 后端部署步骤
+   │   - 前端部署步骤
+   │   - Nginx配置示例
+   │   - PM2进程管理
+   │   - 定时任务配置
+   │   - 监控与备份
+   │
+   ├── USAGE.md (700行)
+   │   - 功能使用详解
+   │   - 筛选字段说明
+   │   - API接口文档
+   │   - 常见问题FAQ
+   │
+   └── PROJECT_SUMMARY.md (800行)
+       - 技术架构详解
+       - 数据字段映射表
+       - 性能优化建议
+       - 安全考虑
+       - 待办事项
+
+
+======================
+数据流向
+======================
+
+┌─────────────┐
+│  Crisp API  │ (第三方对话数据源)
+└──────┬──────┘
+       │ 1. API调用 (HTTP + Bearer Token)
+       ▼
+┌────────────────────────────┐
+│  crispService.js           │
+│  - 4个API端点并发调用      │
+│  - 数据整合与映射          │
+│  - 统计指标计算            │
+└──────┬─────────────────────┘
+       │ 2. 保存
+       ▼
+┌────────────────────────────┐
+│  PostgreSQL 数据库         │
+│  - crisp_conversations     │
+│  - audit_logs              │
+└──────┬─────────────────────┘
+       │ 3. 查询
+       ▼
+┌────────────────────────────┐
+│  Express API               │
+│  - /api/conversations      │
+│  - /api/statistics         │
+└──────┬─────────────────────┘
+       │ 4. HTTP JSON
+       ▼
+┌────────────────────────────┐
+│  React前端                 │
+│  - ConversationPool.jsx    │
+│  - Ant Design Table        │
+└────────────────────────────┘
+
+
+======================
+快速启动命令
+======================
+
+# 方式1: 一键启动（推荐）
+./quick-start.sh
+
+# 方式2: 手动启动
+# 终端1: 启动后端
+cd backend && npm install && npm run dev
+
+# 终端2: 启动前端
+cd frontend && npm install && npm run dev
+
+# 访问: http://localhost:5173
+
+
+======================
+环境要求
+======================
+
+✅ Node.js >= 16.x
+✅ PostgreSQL >= 13.x
+✅ npm 或 yarn
+✅ Crisp API Token (需要从Crisp控制台获取)
+
+
+======================
+文件统计
+======================
+
+后端代码:
+  - JavaScript: ~600行
+  - SQL: ~300行
+
+前端代码:
+  - JSX/JavaScript: ~500行
+  - CSS: ~100行
+
+文档:
+  - Markdown: ~2500行
+
+总计: ~4000行代码+文档
+
+
+======================
+接下来的步骤
+======================
+
+1. 配置Crisp API凭证
+   编辑 backend/.env 文件
+
+2. 创建PostgreSQL数据库
+   psql -U postgres -d crisp_export -f backend/database/schema.sql
+
+3. 启动服务
+   ./quick-start.sh
+
+4. 测试功能
+   - 点击"同步Crisp数据"按钮
+   - 测试各种筛选条件
+   - 导出Excel查看数据
+
+5. 根据实际需求定制
+   - 修改字段映射逻辑
+   - 添加自定义筛选维度
+   - 集成企业微信/钉钉通知
+
+
+======================
+技术支持
+======================
+
+📚 查看文档: README.md / DEPLOYMENT.md / USAGE.md
+🐛 问题反馈: [GitHub Issues 链接]
+📧 联系邮箱: [技术负责人邮箱]
+
+---
+最后更新: 2026-06-27
+项目状态: ✅ Demo可运行
