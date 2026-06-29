@@ -7,7 +7,6 @@
 **🚀 [点击查看在线Demo](https://yourusername.github.io/crisp-export-demo/)**
 
 - [Crisp会话管理Demo](https://yourusername.github.io/crisp-export-demo/crisp-session-demo.html) - 完整的会话管理界面
-- [工单管理Demo](https://yourusername.github.io/crisp-export-demo/demo.html) - 工单管理参考界面
 
 ## ✨ 核心功能
 

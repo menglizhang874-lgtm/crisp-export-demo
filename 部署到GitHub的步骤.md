@@ -141,11 +141,6 @@ https://你的用户名.github.io/crisp-export-demo/
 https://你的用户名.github.io/crisp-export-demo/crisp-session-demo.html
 ```
 
-**工单管理Demo**:
-```
-https://你的用户名.github.io/crisp-export-demo/demo.html
-```
-
 ---
 
 ## 🎉 完成！现在你可以：

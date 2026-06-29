@@ -93,7 +93,6 @@ git push -u origin main
 
 - **首页**: `https://YOUR_USERNAME.github.io/crisp-export-demo/`
 - **Crisp会话管理**: `https://YOUR_USERNAME.github.io/crisp-export-demo/crisp-session-demo.html`
-- **工单管理**: `https://YOUR_USERNAME.github.io/crisp-export-demo/demo.html`
 
 ---
 
