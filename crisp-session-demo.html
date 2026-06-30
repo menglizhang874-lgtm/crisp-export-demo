@@ -587,12 +587,13 @@
                     <input type="text" id="exportDatePicker" placeholder="点击选择开始和结束日期" readonly>
                 </div>
                 <div style="font-size: 14px; color: #8c8c8c; margin-top: 12px;">
-                    <strong>导出内容包括：</strong>
+                    <strong>导出内容包括（共46列，整合4个API全部字段）：</strong>
                     <ul style="margin-top: 8px; margin-left: 20px;">
-                        <li>会话基本信息（Session ID、用户信息）</li>
-                        <li>完整消息记录（对话内容）</li>
-                        <li>会话元数据（自定义字段）</li>
-                        <li>时间统计（创建时间、响应时间、处理时长）</li>
+                        <li>会话基本信息（会话ID、状态、受理人等14列）</li>
+                        <li>访客信息（设备、位置、IP等16列）</li>
+                        <li>业务自定义字段（微信昵称、学员UID等7列固定列）</li>
+                        <li>消息统计（消息数、响应时长等8列）</li>
+                        <li>完整对话记录（消息拼接成1列）</li>
                     </ul>
                 </div>
             </div>
@@ -748,6 +749,234 @@
             }
         ];
 
+        // ============================================
+        // Excel全字段导出逻辑（整合4个API的全部字段）
+        // ============================================
+
+        // 网站ID（来自Crisp认证信息）
+        const WEBSITE_ID = 'b959db11-60dc-422b-a1d4-75237d63dc46';
+
+        // 导出列定义（共46列，第一列为会话ID）
+        const EXPORT_COLUMNS = [
+            // A. 会话基本信息（来自 List Conversations + Get Conversation）
+            { header: '会话ID', key: 'session_id', wch: 28 },
+            { header: '网站ID', key: 'website_id', wch: 20 },
+            { header: '创建时间', key: 'created_at', wch: 20 },
+            { header: '最后更新时间', key: 'updated_at', wch: 20 },
+            { header: '会话状态', key: 'status_text', wch: 10 },
+            { header: '是否未读', key: 'unread_text', wch: 10 },
+            { header: '是否活跃', key: 'active_text', wch: 10 },
+            { header: '是否新会话', key: 'is_new_text', wch: 12 },
+            { header: '是否已查看', key: 'checked_text', wch: 12 },
+            { header: '参与者数量', key: 'participants_count', wch: 12 },
+            { header: '受理人ID', key: 'assigned_to_id', wch: 16 },
+            { header: '受理人昵称', key: 'assigned_to', wch: 14 },
+            { header: '颜色标记', key: 'color', wch: 12 },
+            { header: '会话排序值', key: 'order', wch: 12 },
+            // B. 访客信息（来自 Get Metas）
+            { header: '访客昵称', key: 'user_nickname', wch: 16 },
+            { header: '访客头像', key: 'user_avatar', wch: 20 },
+            { header: '访客邮箱', key: 'user_email', wch: 24 },
+            { header: 'IP地址', key: 'ip', wch: 16 },
+            { header: '操作系统', key: 'device_os', wch: 12 },
+            { header: '浏览器引擎', key: 'device_engine', wch: 12 },
+            { header: '浏览器', key: 'device_browser', wch: 12 },
+            { header: '浏览器版本', key: 'device_version', wch: 12 },
+            { header: '浏览器语言', key: 'device_lang', wch: 12 },
+            { header: '国家', key: 'location_country', wch: 10 },
+            { header: '省份', key: 'location_region', wch: 14 },
+            { header: '城市', key: 'location_city', wch: 14 },
+            { header: '时区', key: 'location_timezone', wch: 16 },
+            { header: '经纬度', key: 'location_coordinates', wch: 18 },
+            { header: '用户分段标签', key: 'segments', wch: 18 },
+            { header: 'UTM营销来源', key: 'utm_source', wch: 16 },
+            // C. 业务自定义字段（custom_fields 固定列）
+            { header: '微信昵称', key: 'cf_wechat', wch: 16 },
+            { header: '学员UID', key: 'cf_student_uid', wch: 16 },
+            { header: '学员姓名', key: 'cf_student_name', wch: 14 },
+            { header: '工单创建平台', key: 'cf_platform', wch: 14 },
+            { header: '平台工单编号', key: 'cf_platform_ticket', wch: 18 },
+            { header: '回访状态', key: 'cf_callback_status', wch: 12 },
+            { header: '备注', key: 'cf_remark', wch: 20 },
+            // D. 消息统计（来自 Get Messages，计算得出）
+            { header: '消息总数', key: 'message_count', wch: 10 },
+            { header: '客户消息数', key: 'visitor_msg_count', wch: 12 },
+            { header: '客服消息数', key: 'operator_msg_count', wch: 12 },
+            { header: '客户首条消息时间', key: 'visitor_first_time', wch: 20 },
+            { header: '客服首条消息时间', key: 'operator_first_time', wch: 20 },
+            { header: '首次响应时长', key: 'first_response', wch: 14 },
+            { header: '最后消息时间', key: 'last_msg_time', wch: 20 },
+            { header: '最后消息内容', key: 'last_msg_content', wch: 24 },
+            // E. 完整对话记录（来自 Get Messages，拼接成一列）
+            { header: '完整对话记录', key: 'transcript', wch: 80 },
+        ];
+
+        // 基于字符串生成稳定的伪随机数（0-1），保证同一会话每次导出数据一致
+        function seedRand(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                hash = ((hash << 5) - hash) + str.charCodeAt(i);
+                hash |= 0;
+            }
+            const x = Math.sin(hash) * 10000;
+            return x - Math.floor(x);
+        }
+
+        // 基于seed从数组中取值
+        function pickBySeed(seed, arr) {
+            return arr[Math.floor(seedRand(seed) * arr.length)];
+        }
+
+        // 生成稳定的IP地址
+        function genIp(seed) {
+            const r = (n) => Math.floor(seedRand(seed + n) * 255);
+            return `${r('a')}.${r('b')}.${r('c')}.${r('d')}`;
+        }
+
+        // 时间戳格式化
+        function formatTimestamp(date) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ` +
+                   `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        }
+
+        // 为会话生成完整的消息记录（模拟 Get Messages 返回）
+        function generateMessages(session) {
+            const visitorMsgs = [
+                '你好，我想咨询一下课程',
+                '请问Python课程是怎么安排的？',
+                '学费大概是多少？',
+                '有没有试听课可以体验？',
+                '上课时间灵活吗？',
+                '能发一份课程大纲吗？',
+                '我已经报名了，接下来怎么操作？',
+                '请问有课后辅导吗？',
+                '好的，我考虑一下',
+                '谢谢你的耐心解答',
+                '课程支持回放吗？',
+                '有没有学习群可以交流？'
+            ];
+            const operatorMsgs = [
+                '您好！很高兴为您服务',
+                '我们的Python课程分为基础和进阶两个阶段',
+                '基础班学费3980元，进阶班5980元',
+                '当然有试听课，我帮您预约一下',
+                '上课时间很灵活，支持回放',
+                '课程大纲稍后发到您邮箱',
+                '我们有专属课后辅导群',
+                '报名后会安排班主任联系您',
+                '还有其他问题随时联系我',
+                '感谢您的咨询，祝您学习愉快！',
+                '课程有效期一年，期间可反复学习',
+                '有问题可以在群里@老师'
+            ];
+            const messages = [];
+            const baseTime = new Date(session.created_at.replace(' ', 'T')).getTime();
+            let vIdx = 0, oIdx = 0, offsetMin = 0;
+            for (let i = 0; i < session.message_count; i++) {
+                const isVisitor = i % 2 === 0;
+                offsetMin += 2 + Math.floor(seedRand(session.session_id + i) * 4);
+                const t = new Date(baseTime + offsetMin * 60000);
+                const ts = formatTimestamp(t);
+                if (isVisitor) {
+                    messages.push({
+                        from: 'visitor', type: 'text',
+                        content: visitorMsgs[vIdx % visitorMsgs.length],
+                        timestamp: ts, nickname: session.user_nickname, origin: 'chat'
+                    });
+                    vIdx++;
+                } else {
+                    messages.push({
+                        from: 'operator', type: 'text',
+                        content: operatorMsgs[oIdx % operatorMsgs.length],
+                        timestamp: ts, nickname: session.assigned_to, origin: 'chat'
+                    });
+                    oIdx++;
+                }
+            }
+            return messages;
+        }
+
+        // 构建完整的导出行（整合4个API的全部字段）
+        function buildExportRow(session) {
+            const sid = session.session_id;
+            const messages = generateMessages(session);
+            const visitorMsgs = messages.filter(m => m.from === 'visitor');
+            const operatorMsgs = messages.filter(m => m.from === 'operator');
+            const lastMsg = messages.length ? messages[messages.length - 1] : null;
+            const digitSum = parseInt(sid.replace(/\D/g, '').slice(0, 4)) || 0;
+
+            // 拼接完整对话记录成一列
+            const transcript = messages.map(m =>
+                `[${m.timestamp}] ${m.from === 'visitor' ? '客户' : '客服'}(${m.nickname}): ${m.content}`
+            ).join('\n');
+
+            return {
+                // A. 会话基本信息
+                session_id: sid,
+                website_id: WEBSITE_ID,
+                created_at: session.created_at,
+                updated_at: session.updated_at,
+                status_text: session.status === 'resolved' ? '已结单' : '未结单',
+                unread_text: pickBySeed(sid + 'unread', ['是', '否']),
+                active_text: session.status === 'unresolved' ? '是' : '否',
+                is_new_text: '否',
+                checked_text: '是',
+                participants_count: 2,
+                assigned_to_id: 'operator_' + pickBySeed(sid + 'op', ['zhang01', 'wang02', 'yang03', 'luo04']),
+                assigned_to: session.assigned_to,
+                color: pickBySeed(sid + 'color', ['#1890ff', '#52c41a', '#fa8c16', '#722ed1', '#eb2f96']),
+                order: 1,
+                // B. 访客信息
+                user_nickname: session.user_nickname,
+                user_avatar: `https://image.crisp.chat/avatar/${sid}.png`,
+                user_email: session.user_email,
+                ip: genIp(sid),
+                device_os: pickBySeed(sid + 'os', ['iOS', 'Android', 'Windows', 'macOS']),
+                device_engine: pickBySeed(sid + 'eng', ['WebKit', 'Blink', 'Gecko']),
+                device_browser: pickBySeed(sid + 'br', ['Safari', 'Chrome', 'Edge', 'Firefox']),
+                device_version: pickBySeed(sid + 'ver', ['17.0', '120.0', '118.0', '16.5']),
+                device_lang: 'zh-CN',
+                location_country: 'CN',
+                location_region: pickBySeed(sid + 'reg', ['Guangdong', 'Beijing', 'Shanghai', 'Zhejiang', 'Jiangsu']),
+                location_city: pickBySeed(sid + 'city', ['Shenzhen', 'Beijing', 'Shanghai', 'Hangzhou', 'Nanjing']),
+                location_timezone: 'Asia/Shanghai',
+                location_coordinates: pickBySeed(sid + 'coord', ['22.54,114.06', '39.90,116.40', '31.23,121.47', '30.27,120.15']),
+                segments: session.tags.join(','),
+                utm_source: pickBySeed(sid + 'utm', ['wechat_article', 'baidu_ad', 'douyin', 'direct', 'email']),
+                // C. 业务自定义字段（固定列）
+                cf_wechat: pickBySeed(sid + 'wx', [session.user_nickname + '-微信', session.user_nickname, 'wx_' + session.user_id]),
+                cf_student_uid: 'STU' + (20260000 + (digitSum % 10000)),
+                cf_student_name: session.user_nickname,
+                cf_platform: pickBySeed(sid + 'pf', ['微信小程序', '官网', 'App', '公众号']),
+                cf_platform_ticket: 'WX' + session.created_at.replace(/[-: ]/g, '').substring(0, 12),
+                cf_callback_status: pickBySeed(sid + 'cb', ['待回访', '已回访', '无需回访']),
+                cf_remark: session.tags.includes('VIP客户') ? 'VIP客户，优先处理' : '常规咨询',
+                // D. 消息统计
+                message_count: session.message_count,
+                visitor_msg_count: visitorMsgs.length,
+                operator_msg_count: operatorMsgs.length,
+                visitor_first_time: visitorMsgs.length ? visitorMsgs[0].timestamp : '',
+                operator_first_time: operatorMsgs.length ? operatorMsgs[0].timestamp : '',
+                first_response: session.first_response,
+                last_msg_time: lastMsg ? lastMsg.timestamp : '',
+                last_msg_content: lastMsg ? lastMsg.content : '',
+                // E. 完整对话记录
+                transcript: transcript,
+            };
+        }
+
+        // 生成并下载Excel文件
+        function downloadExcel(rows, fileName) {
+            const headers = EXPORT_COLUMNS.map(c => c.header);
+            const data = rows.map(row => EXPORT_COLUMNS.map(c => row[c.key] !== undefined ? row[c.key] : ''));
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...data]);
+            ws['!cols'] = EXPORT_COLUMNS.map(c => ({ wch: c.wch }));
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, '会话数据');
+            XLSX.writeFile(wb, fileName);
+        }
+
         // 渲染表格
         function renderTable() {
             const tbody = document.getElementById('tableBody');
@@ -864,17 +1093,25 @@
             // 关闭模态窗口
             closeExportModal();
 
-            // 显示导出信息
-            alert(`✅ 导出请求已提交\n\n` +
-                  `时间范围: ${startDate} ~ ${endDate}\n\n` +
-                  '实际系统中会调用API：\n' +
-                  `POST /api/crisp/export\n` +
-                  `body: { start_date: "${startDate}", end_date: "${endDate}" }\n\n` +
-                  '系统将生成包含以下内容的Excel文件：\n' +
-                  '✓ 会话基本信息（Session ID、用户信息）\n' +
-                  '✓ 完整消息记录（对话内容）\n' +
-                  '✓ 会话元数据（自定义字段、标签）\n' +
-                  '✓ 时间统计（创建时间、响应时间、处理时长）');
+            // 按时间范围筛选会话（基于创建时间过滤；无匹配时导出全部）
+            const filtered = mockSessions.filter(s => {
+                const d = s.created_at.substring(0, 10);
+                return d >= startDate && d <= endDate;
+            });
+            const sessionsToExport = filtered.length ? filtered : mockSessions;
+            const rows = sessionsToExport.map(buildExportRow);
+            const fileName = `Crisp会话导出_${startDate}_${endDate}.xlsx`;
+
+            try {
+                downloadExcel(rows, fileName);
+                alert(`✅ 导出成功！\n\n` +
+                      `时间范围: ${startDate} ~ ${endDate}\n` +
+                      `导出会话数: ${rows.length}\n` +
+                      `总列数: ${EXPORT_COLUMNS.length}列（第一列为「会话ID」）\n\n` +
+                      `文件已下载: ${fileName}`);
+            } catch (e) {
+                alert('❌ 导出失败: ' + e.message);
+            }
         }
 
         // 日期格式化函数
@@ -931,39 +1168,51 @@
             }
 
             const sessionIds = selected.map(cb => cb.dataset.session);
-            alert(`📊 批量导出选中会话\n\n` +
-                  `选中数量: ${selected.length}\n\n` +
-                  `会话ID列表:\n${sessionIds.slice(0, 3).join('\n')}\n...\n\n` +
-                  `实际系统中会调用API：\n` +
-                  `POST /api/crisp/batch-export\n` +
-                  `body: { session_ids: [...] }`);
+            const sessionsToExport = mockSessions.filter(s => sessionIds.includes(s.session_id));
+            const rows = sessionsToExport.map(buildExportRow);
+            const fileName = `Crisp会话导出_选中${rows.length}条.xlsx`;
+
+            try {
+                downloadExcel(rows, fileName);
+                alert(`✅ 批量导出成功！\n\n` +
+                      `导出会话数: ${rows.length}\n` +
+                      `总列数: ${EXPORT_COLUMNS.length}列（第一列为「会话ID」）\n\n` +
+                      `文件已下载: ${fileName}`);
+            } catch (e) {
+                alert('❌ 导出失败: ' + e.message);
+            }
         }
 
         // 查看消息
         function viewMessages(sessionId) {
-            alert(`💬 查看会话消息\n\n` +
-                  `会话ID: ${sessionId}\n\n` +
-                  `实际系统中会调用Crisp API：\n` +
-                  `GET /v1/website/{website_id}/conversation/${sessionId}/messages\n\n` +
-                  `返回完整的对话记录：\n` +
-                  `- 消息内容\n` +
-                  `- 发送者（user/operator）\n` +
-                  `- 时间戳\n` +
-                  `- 消息类型（text/file/image）`);
+            const session = mockSessions.find(s => s.session_id === sessionId);
+            if (!session) return;
+            const messages = generateMessages(session);
+            const transcript = messages.map(m =>
+                `[${m.timestamp}] ${m.from === 'visitor' ? '👤客户' : '💬客服'}(${m.nickname}): ${m.content}`
+            ).join('\n');
+            alert(`💬 会话消息记录 (Get Messages)\n` +
+                  `会话ID: ${sessionId}\n` +
+                  `消息总数: ${messages.length}条\n` +
+                  `客户消息: ${messages.filter(m => m.from === 'visitor').length}条 / ` +
+                  `客服消息: ${messages.filter(m => m.from === 'operator').length}条\n\n${transcript}`);
         }
 
         // 查看元数据
         function viewMetadata(sessionId) {
-            alert(`📋 查看会话元数据\n\n` +
-                  `会话ID: ${sessionId}\n\n` +
-                  `实际系统中会调用Crisp API：\n` +
-                  `GET /v1/website/{website_id}/conversation/${sessionId}/meta\n\n` +
-                  `元数据包括：\n` +
-                  `- 自定义字段（custom fields）\n` +
-                  `- 标签（tags）\n` +
-                  `- 用户IP地址\n` +
-                  `- 浏览器信息\n` +
-                  `- 地理位置`);
+            const session = mockSessions.find(s => s.session_id === sessionId);
+            if (!session) return;
+            const row = buildExportRow(session);
+            alert(`📋 会话元数据 (Get Metas)\n会话ID: ${sessionId}\n\n` +
+                  `【设备信息】\n操作系统: ${row.device_os} | 浏览器: ${row.device_browser} ${row.device_version}\n` +
+                  `引擎: ${row.device_engine} | 语言: ${row.device_lang}\n\n` +
+                  `【地理位置】\n${row.location_country} / ${row.location_region} / ${row.location_city}\n` +
+                  `时区: ${row.location_timezone} | IP: ${row.ip} | 坐标: ${row.location_coordinates}\n\n` +
+                  `【用户分段】${row.segments || '无'}\n【UTM来源】${row.utm_source}\n\n` +
+                  `【自定义字段 custom_fields】\n` +
+                  `微信昵称: ${row.cf_wechat}\n学员UID: ${row.cf_student_uid}\n` +
+                  `学员姓名: ${row.cf_student_name}\n创建平台: ${row.cf_platform}\n` +
+                  `平台工单号: ${row.cf_platform_ticket}\n回访状态: ${row.cf_callback_status}\n备注: ${row.cf_remark}`);
         }
 
         // 页面加载时渲染表格
@@ -999,5 +1248,7 @@
     <!-- Flatpickr JS -->
     <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/zh.js"></script>
+    <!-- SheetJS - Excel导出库 -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx/dist/xlsx.full.min.js"></script>
 </body>
 </html>
