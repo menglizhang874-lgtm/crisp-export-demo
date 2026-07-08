@@ -115,6 +115,57 @@
             gap: 12px;
         }
 
+        /* 筛选区按钮（行内靠右） */
+        .filter-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
+        /* 日历弹窗内的快捷预设 */
+        .flatpickr-presets {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            padding: 8px 10px;
+            background: #1890ff;
+        }
+
+        .flatpickr-presets .preset-btn {
+            padding: 5px 12px;
+            border: 1px solid white;
+            border-radius: 4px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: #1890ff;
+            white-space: nowrap;
+        }
+
+        .flatpickr-presets .preset-btn:hover {
+            background: #e6f7ff;
+            border-color: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .flatpickr-presets .preset-btn.active {
+            background: #096dd9;
+            border-color: #096dd9;
+            color: white;
+        }
+
+        /* 月份导航：让左右切换箭头落在月份那一行 */
+        .flatpickr-months {
+            position: relative;
+        }
+
+        /* 月份栏背景与预设栏统一为品牌蓝 */
+        .flatpickr-months .flatpickr-month {
+            background: #1890ff;
+        }
+
         .btn {
             padding: 8px 16px;
             border: 1px solid #d9d9d9;
@@ -415,6 +466,9 @@
             .filter-form {
                 grid-template-columns: 1fr;
             }
+            .filter-actions {
+                flex-wrap: wrap;
+            }
             .header-stats {
                 flex-direction: column;
                 gap: 8px;
@@ -434,7 +488,7 @@
             <ul>
                 <li>本页面整合了Crisp API的4个端点数据：对话列表、对话消息、对话详情、对话元数据</li>
                 <li>每一行显示一个完整的会话信息，包含会话ID、用户信息、消息统计、时间记录等</li>
-                <li>支持按时间周期导出、会话ID查询、用户ID筛选等功能</li>
+                <li>支持批量导出、会话ID查询、用户ID筛选等功能</li>
                 <li>数据为模拟数据，实际系统需要连接Crisp API</li>
             </ul>
         </div>
@@ -472,8 +526,8 @@
                     <input type="text" placeholder="输入邮箱地址">
                 </div>
                 <div class="form-item" style="grid-column: span 2;">
-                    <label>会话创建时间</label>
-                    <input type="text" id="dateRangePicker" placeholder="点击选择日期范围" readonly style="cursor: pointer;">
+                    <label>创建时间</label>
+                    <input type="text" id="dateRangePicker" placeholder="选择日期范围" readonly style="cursor: pointer;">
                 </div>
                 <div class="form-item">
                     <label>会话状态</label>
@@ -514,10 +568,9 @@
                     </select>
                 </div>
             </div>
-            <div class="button-group">
+            <div class="filter-actions">
                 <button class="btn" onclick="handleReset()">重 置</button>
                 <button class="btn btn-primary" onclick="handleSearch()">🔍 查 询</button>
-                <button class="btn" onclick="handleExport()">📊 按周期导出</button>
                 <button class="btn" onclick="handleSync()">🔄 同步Crisp数据</button>
             </div>
         </div>
@@ -571,35 +624,6 @@
                     <button>33</button>
                     <button>下一页</button>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- 按周期导出模态窗口 -->
-    <div class="modal-overlay" id="exportModal">
-        <div class="modal-content">
-            <div class="modal-header">
-                📊 按周期导出
-            </div>
-            <div class="modal-body">
-                <div class="modal-form-item">
-                    <label>选择导出时间范围</label>
-                    <input type="text" id="exportDatePicker" placeholder="点击选择开始和结束日期" readonly>
-                </div>
-                <div style="font-size: 14px; color: #8c8c8c; margin-top: 12px;">
-                    <strong>导出内容包括（共46列，整合4个API全部字段）：</strong>
-                    <ul style="margin-top: 8px; margin-left: 20px;">
-                        <li>会话基本信息（会话ID、状态、受理人等14列）</li>
-                        <li>访客信息（设备、位置、IP等16列）</li>
-                        <li>业务自定义字段（微信昵称、学员UID等7列固定列）</li>
-                        <li>消息统计（消息数、响应时长等8列）</li>
-                        <li>完整对话记录（消息拼接成1列）</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn" onclick="closeExportModal()">取消</button>
-                <button class="btn btn-primary" onclick="confirmExport()">📥 导出</button>
             </div>
         </div>
     </div>
@@ -1033,6 +1057,8 @@
             document.querySelectorAll('.filter-form input, .filter-form select').forEach(el => {
                 el.value = '';
             });
+            if (rangeDatePicker) rangeDatePicker.clear();
+            setActivePreset(null);
             alert('✅ 筛选条件已重置');
         }
 
@@ -1041,94 +1067,6 @@
             alert('🔍 查询功能\n\n实际系统中会根据筛选条件调用后端API：\n' +
                   'GET /api/crisp/sessions?user_id=xxx&status=xxx&start_date=xxx');
         }
-
-        // 按周期导出
-        let exportModalDatePicker = null;
-
-        function handleExport() {
-            // 显示模态窗口
-            document.getElementById('exportModal').classList.add('active');
-
-            // 初始化日期选择器（如果还没有初始化）
-            if (!exportModalDatePicker) {
-                const exportInput = document.getElementById('exportDatePicker');
-                exportModalDatePicker = flatpickr(exportInput, {
-                    mode: 'range',
-                    dateFormat: 'Y-m-d',
-                    defaultDate: [new Date(new Date().getTime() - 7*24*60*60*1000), new Date()],
-                    locale: {
-                        firstDayOfWeek: 1,
-                        weekdays: {
-                            shorthand: ['日', '一', '二', '三', '四', '五', '六'],
-                            longhand: ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六']
-                        },
-                        months: {
-                            shorthand: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
-                            longhand: ['一月', '二月', '三月', '四月', '五月', '六月', '七月', '八月', '九月', '十月', '十一月', '十二月']
-                        },
-                        rangeSeparator: ' 至 '
-                    },
-                    maxDate: 'today'
-                });
-            }
-        }
-
-        // 关闭导出模态窗口
-        function closeExportModal() {
-            document.getElementById('exportModal').classList.remove('active');
-        }
-
-        // 确认导出
-        function confirmExport() {
-            const dateInput = document.getElementById('exportDatePicker');
-            const dateRange = dateInput.value;
-
-            if (!dateRange || dateRange.indexOf(' 至 ') === -1) {
-                alert('⚠️ 请先选择导出时间范围');
-                return;
-            }
-
-            const [startDate, endDate] = dateRange.split(' 至 ');
-
-            // 关闭模态窗口
-            closeExportModal();
-
-            // 按时间范围筛选会话（基于创建时间过滤；无匹配时导出全部）
-            const filtered = mockSessions.filter(s => {
-                const d = s.created_at.substring(0, 10);
-                return d >= startDate && d <= endDate;
-            });
-            const sessionsToExport = filtered.length ? filtered : mockSessions;
-            const rows = sessionsToExport.map(buildExportRow);
-            const fileName = `Crisp会话导出_${startDate}_${endDate}.xlsx`;
-
-            try {
-                downloadExcel(rows, fileName);
-                alert(`✅ 导出成功！\n\n` +
-                      `时间范围: ${startDate} ~ ${endDate}\n` +
-                      `导出会话数: ${rows.length}\n` +
-                      `总列数: ${EXPORT_COLUMNS.length}列（第一列为「会话ID」）\n\n` +
-                      `文件已下载: ${fileName}`);
-            } catch (e) {
-                alert('❌ 导出失败: ' + e.message);
-            }
-        }
-
-        // 日期格式化函数
-        function formatDate(date) {
-            const year = date.getFullYear();
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const day = String(date.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        // 点击模态窗口外部关闭
-        document.addEventListener('click', function(e) {
-            const modal = document.getElementById('exportModal');
-            if (e.target === modal) {
-                closeExportModal();
-            }
-        });
 
         // 同步数据
         function handleSync() {
@@ -1221,11 +1159,33 @@
             initializeDatePicker();
         };
 
-        // 初始化筛选表单的日期选择器
-        function initializeDatePicker() {
-            const dateInput = document.getElementById('dateRangePicker');
+        // 初始化筛选表单的日期选择器（单个范围选择 + 快捷预设）
+        let rangeDatePicker = null;
 
-            flatpickr(dateInput, {
+        // 快捷预设范围（返回 [开始, 结束] Date 数组，归一到午夜避免越界 maxDate）
+        const presetRanges = {
+            today: () => { const t = new Date(); t.setHours(0, 0, 0, 0); return [t, new Date(t)]; },
+            yesterday: () => { const t = new Date(); t.setHours(0, 0, 0, 0); t.setDate(t.getDate() - 1); return [t, new Date(t)]; },
+            week: () => { const t = new Date(); t.setHours(0, 0, 0, 0); const s = new Date(t); s.setDate(s.getDate() - 6); return [s, new Date(t)]; },
+            month: () => { const t = new Date(); t.setHours(0, 0, 0, 0); const s = new Date(t); s.setMonth(s.getMonth() - 1); return [s, new Date(t)]; }
+        };
+
+        function setActivePreset(preset) {
+            document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+            if (preset) {
+                const btn = document.querySelector(`.preset-btn[data-preset="${preset}"]`);
+                if (btn) btn.classList.add('active');
+            }
+        }
+
+        function applyPreset(preset) {
+            const range = presetRanges[preset]();
+            rangeDatePicker.setDate(range, false);
+            setActivePreset(preset);
+        }
+
+        function initializeDatePicker() {
+            rangeDatePicker = flatpickr(document.getElementById('dateRangePicker'), {
                 mode: 'range',
                 dateFormat: 'Y-m-d',
                 locale: {
@@ -1240,7 +1200,32 @@
                     },
                     rangeSeparator: ' 至 '
                 },
-                maxDate: 'today'
+                maxDate: 'today',
+                onChange: () => setActivePreset(null),
+                onReady: (_dates, _str, instance) => {
+                    const presets = [
+                        { key: 'today', label: '今天' },
+                        { key: 'yesterday', label: '昨天' },
+                        { key: 'week', label: '过去一周' },
+                        { key: 'month', label: '过去一个月' }
+                    ];
+                    const container = document.createElement('div');
+                    container.className = 'flatpickr-presets';
+                    presets.forEach(p => {
+                        const btn = document.createElement('button');
+                        btn.type = 'button';
+                        btn.className = 'preset-btn';
+                        btn.dataset.preset = p.key;
+                        btn.textContent = p.label;
+                        btn.addEventListener('click', (e) => {
+                            e.stopPropagation();
+                            applyPreset(p.key);
+                            instance.close();
+                        });
+                        container.appendChild(btn);
+                    });
+                    instance.calendarContainer.prepend(container);
+                }
             });
         }
     </script>
