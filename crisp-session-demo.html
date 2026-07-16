@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Crisp会话管理系统 - Demo</title>
+    <title>IM会话管理</title>
 
     <!-- Flatpickr CSS - 轻量级日期选择器 -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
@@ -42,21 +42,6 @@
             font-weight: 600;
             color: #262626;
             margin-bottom: 12px;
-        }
-
-        .header-stats {
-            display: flex;
-            gap: 32px;
-            font-size: 14px;
-        }
-
-        .header-stats span {
-            color: #666;
-        }
-
-        .header-stats strong {
-            color: #262626;
-            margin-left: 4px;
         }
 
         /* 筛选卡片 */
@@ -286,6 +271,12 @@
             border: 1px solid #d3adf7;
         }
 
+        .tag-default {
+            background: #fafafa;
+            color: #8c8c8c;
+            border: 1px solid #d9d9d9;
+        }
+
         /* 链接按钮 */
         .link-btn {
             color: #1890ff;
@@ -342,30 +333,6 @@
             border-color: #1890ff;
         }
 
-        /* Demo说明 */
-        .demo-notice {
-            background: #e6f7ff;
-            border: 1px solid #91d5ff;
-            border-radius: 8px;
-            padding: 16px;
-            margin-bottom: 24px;
-            font-size: 14px;
-            color: #1890ff;
-        }
-
-        .demo-notice strong {
-            font-weight: 600;
-        }
-
-        .demo-notice ul {
-            margin-top: 8px;
-            margin-left: 20px;
-        }
-
-        .demo-notice li {
-            margin-bottom: 4px;
-        }
-
         /* 会话ID样式 */
         .session-id {
             font-family: 'Courier New', monospace;
@@ -380,79 +347,76 @@
             white-space: nowrap;
         }
 
-        /* 模态窗口 */
-        .modal-overlay {
+        /* 会话内容弹出层（锚定查看按钮，随页面滚动） */
+        .conv-popover {
             display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-overlay.active {
-            display: flex;
-        }
-
-        .modal-content {
+            position: absolute;
+            width: 560px;
+            max-width: 92vw;
             background: white;
+            border: 1px solid #f0f0f0;
             border-radius: 8px;
-            padding: 24px;
-            width: 90%;
-            max-width: 500px;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+            z-index: 1000;
         }
 
-        .modal-header {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            color: #262626;
-        }
-
-        .modal-body {
-            margin-bottom: 24px;
-        }
-
-        .modal-form-item {
-            margin-bottom: 16px;
-        }
-
-        .modal-form-item label {
+        .conv-popover.active {
             display: block;
-            font-size: 14px;
-            color: #262626;
-            margin-bottom: 8px;
         }
 
-        .modal-form-item input {
-            width: 100%;
-            padding: 10px 12px;
-            border: 1px solid #d9d9d9;
-            border-radius: 6px;
-            font-size: 14px;
-            outline: none;
-            transition: all 0.3s;
+        .conv-popover-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            border-bottom: 1px solid #f0f0f0;
+            font-size: 15px;
+            font-weight: 600;
+            color: #262626;
+        }
+
+        .conv-popover-close {
+            cursor: pointer;
+            font-size: 20px;
+            color: #8c8c8c;
+            line-height: 1;
+            padding: 0 4px;
+        }
+
+        .conv-popover-close:hover {
+            color: #262626;
+        }
+
+        .conv-popover-body {
+            max-height: 320px;
+            overflow-y: auto;
+            padding: 12px 16px;
+            background: #fafafa;
+        }
+
+        /* Ant风格下拉箭头 */
+        .form-item select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 1024 1024'%3E%3Cpath fill='%23bfbfbf' d='M884 256h-75q-16 0-29 11t-13 27v8q0 12-9 20l-241 241q-9 9-22 9t-22-9l-241-241q-9-8-9-20v-8q0-16-13-27t-29-11H140q-16 0-16 16v16q0 12 6 22l320 460q9 12 22 12t22-12l320-460q6-10 6-22v-16q0-16-16-16z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 32px;
             cursor: pointer;
         }
 
-        .modal-form-item input:focus {
-            border-color: #1890ff;
-            box-shadow: 0 0 0 2px rgba(24, 144, 255, 0.1);
+        .msg-line {
+            font-size: 13px;
+            line-height: 1.9;
+            color: #595959;
+            padding: 2px 0;
+            border-bottom: 1px dashed #f0f0f0;
+            word-break: break-word;
         }
 
-        .modal-footer {
-            display: flex;
-            justify-content: flex-end;
-            gap: 12px;
-        }
-
-        .modal-footer .btn {
-            min-width: 80px;
+        .msg-line:last-child {
+            border-bottom: none;
         }
 
         /* 响应式 */
@@ -469,40 +433,14 @@
             .filter-actions {
                 flex-wrap: wrap;
             }
-            .header-stats {
-                flex-direction: column;
-                gap: 8px;
-            }
-            .modal-content {
-                width: 95%;
-                margin: 0 12px;
-            }
         }
     </style>
 </head>
 <body>
     <div class="container">
-        <!-- Demo说明 -->
-        <div class="demo-notice">
-            <strong>📌 Crisp会话管理系统 - Demo说明</strong>
-            <ul>
-                <li>本页面整合了Crisp API的4个端点数据：对话列表、对话消息、对话详情、对话元数据</li>
-                <li>每一行显示一个完整的会话信息，包含会话ID、用户信息、消息统计、时间记录等</li>
-                <li>支持批量导出、会话ID查询、用户ID筛选等功能</li>
-                <li>数据为模拟数据，实际系统需要连接Crisp API</li>
-            </ul>
-        </div>
-
-        <!-- 头部统计 -->
+        <!-- 页面标题 -->
         <div class="header">
-            <div class="header-title">Crisp会话管理</div>
-            <div class="header-stats">
-                <span>总会话数: <strong>328</strong></span>
-                <span>已解决: <strong>287</strong></span>
-                <span>进行中: <strong>41</strong></span>
-                <span>今日新增: <strong>23</strong></span>
-                <span>平均响应时间: <strong>2分15秒</strong></span>
-            </div>
+            <div class="header-title">IM会话管理</div>
         </div>
 
         <!-- 筛选表单 -->
@@ -510,62 +448,68 @@
             <div class="filter-title">筛选条件</div>
             <div class="filter-form">
                 <div class="form-item">
-                    <label>会话ID (Session ID)</label>
-                    <input type="text" placeholder="输入完整或部分会话ID">
+                    <label>会话创建时间</label>
+                    <input type="text" id="dateRangePicker" placeholder="请选择日期范围" readonly style="cursor: pointer;">
                 </div>
                 <div class="form-item">
-                    <label>用户ID (User ID)</label>
-                    <input type="text" placeholder="输入用户ID">
-                </div>
-                <div class="form-item">
-                    <label>用户昵称</label>
-                    <input type="text" placeholder="输入用户昵称">
-                </div>
-                <div class="form-item">
-                    <label>用户邮箱</label>
-                    <input type="text" placeholder="输入邮箱地址">
-                </div>
-                <div class="form-item" style="grid-column: span 2;">
-                    <label>创建时间</label>
-                    <input type="text" id="dateRangePicker" placeholder="选择日期范围" readonly style="cursor: pointer;">
+                    <label>会话处理类型</label>
+                    <select>
+                        <option value="">请选择会话处理类型</option>
+                        <option value="manual">人工接待</option>
+                        <option value="bot">机器人接待</option>
+                        <option value="transfer">转接</option>
+                    </select>
                 </div>
                 <div class="form-item">
                     <label>会话状态</label>
                     <select>
-                        <option value="">全部</option>
-                        <option value="resolved">已解决 (Resolved)</option>
-                        <option value="unresolved">进行中 (Unresolved)</option>
-                        <option value="pending">待处理 (Pending)</option>
+                        <option value="">请选择会话状态</option>
+                        <option value="resolved">已解决</option>
+                        <option value="unresolved">进行中</option>
+                        <option value="pending">待处理</option>
                     </select>
                 </div>
                 <div class="form-item">
-                    <label>当前受理人</label>
+                    <label>会话分类</label>
                     <select>
-                        <option value="">全部</option>
-                        <option value="张硕">张硕</option>
-                        <option value="王钰杰">王钰杰</option>
-                        <option value="杨明雪">杨明雪</option>
+                        <option value="">请选择会话分类</option>
+                        <option value="分类1">分类1</option>
+                        <option value="分类2">分类2</option>
+                        <option value="分类3">分类3</option>
+                        <option value="分类4">分类4</option>
+                        <option value="分类5">分类5</option>
                     </select>
                 </div>
                 <div class="form-item">
-                    <label>消息数量</label>
+                    <label>接待客服</label>
                     <select>
-                        <option value="">全部</option>
-                        <option value="1-5">1-5条</option>
-                        <option value="6-10">6-10条</option>
-                        <option value="11-20">11-20条</option>
-                        <option value="20+">20条以上</option>
+                        <option value="">请选择接待客服</option>
+                        <option value="客服1">客服1</option>
+                        <option value="客服2">客服2</option>
+                        <option value="客服3">客服3</option>
+                        <option value="客服4">客服4</option>
+                        <option value="客服5">客服5</option>
                     </select>
                 </div>
                 <div class="form-item">
-                    <label>自定义标签</label>
-                    <select>
-                        <option value="">全部</option>
-                        <option value="vip">VIP客户</option>
-                        <option value="urgent">紧急</option>
-                        <option value="tech-support">技术支持</option>
-                        <option value="billing">账单问题</option>
-                    </select>
+                    <label>用户名</label>
+                    <input type="text" placeholder="请输入用户名">
+                </div>
+                <div class="form-item">
+                    <label>用户ID</label>
+                    <input type="text" placeholder="请输入用户ID">
+                </div>
+                <div class="form-item">
+                    <label>用户邮箱</label>
+                    <input type="text" placeholder="请输入用户邮箱">
+                </div>
+                <div class="form-item">
+                    <label>用户电话</label>
+                    <input type="text" placeholder="请输入用户电话">
+                </div>
+                <div class="form-item">
+                    <label>学员编号</label>
+                    <input type="text" placeholder="请输入学员编号">
                 </div>
             </div>
             <div class="filter-actions">
@@ -579,7 +523,7 @@
         <div class="table-card">
             <div class="table-actions">
                 <div class="table-info">
-                    显示 1-10 条，共 328 条会话记录
+                    共 10 条会话记录
                 </div>
                 <div class="button-group">
                     <button class="btn" onclick="handleBatchExport()">批量导出选中</button>
@@ -590,20 +534,18 @@
                 <table>
                     <thead>
                         <tr>
-                            <th><input type="checkbox" onclick="toggleSelectAll(this)"></th>
+                            <th style="width: 48px;"><input type="checkbox" onclick="toggleSelectAll(this)"></th>
                             <th>会话ID</th>
-                            <th>用户ID</th>
-                            <th>用户昵称</th>
-                            <th>用户邮箱</th>
-                            <th>当前受理人</th>
                             <th>会话创建时间</th>
-                            <th>最后更新时间</th>
-                            <th>会话时长</th>
-                            <th>消息数</th>
-                            <th>首次响应</th>
+                            <th>接待客服</th>
+                            <th>用户名</th>
                             <th>会话状态</th>
-                            <th>标签</th>
-                            <th>操作</th>
+                            <th>是否新会话</th>
+                            <th>会话分类</th>
+                            <th>客户操作系统</th>
+                            <th>用户IP地址</th>
+                            <th>浏览器</th>
+                            <th>会话内容</th>
                         </tr>
                     </thead>
                     <tbody id="tableBody">
@@ -614,18 +556,24 @@
 
             <!-- 分页 -->
             <div class="pagination">
-                <div class="pagination-info">共 328 条记录 | 每页 10 条</div>
+                <div class="pagination-info">共 10 条记录 | 每页 10 条</div>
                 <div class="pagination-btns">
                     <button disabled>上一页</button>
                     <button class="active">1</button>
-                    <button>2</button>
-                    <button>3</button>
-                    <button>...</button>
-                    <button>33</button>
-                    <button>下一页</button>
+                    <button disabled>下一页</button>
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- 会话内容弹窗 -->
+    <!-- 会话内容弹出层（锚定查看按钮） -->
+    <div class="conv-popover" id="conversationModal">
+        <div class="conv-popover-header">
+            <span id="convModalTitle">会话内容</span>
+            <span class="conv-popover-close" onclick="closeConversationModal()">×</span>
+        </div>
+        <div class="conv-popover-body" id="convModalBody"></div>
     </div>
 
     <script>
@@ -1004,47 +952,76 @@
         // 渲染表格
         function renderTable() {
             const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = mockSessions.map((row, index) => `
-                <tr>
-                    <td><input type="checkbox" data-session="${row.session_id}"></td>
-                    <td>
-                        <span class="session-id" title="${row.session_id}">
-                            ${row.session_id.substring(0, 20)}...
-                        </span>
-                    </td>
-                    <td>${row.user_id}</td>
-                    <td>${row.user_nickname}</td>
-                    <td>${row.user_email}</td>
-                    <td>${row.assigned_to}</td>
-                    <td class="time-text">${row.created_at}</td>
-                    <td class="time-text">${row.updated_at}</td>
-                    <td>${row.duration}</td>
-                    <td style="text-align: center;">${row.message_count}</td>
-                    <td>${row.first_response}</td>
-                    <td>
-                        <span class="tag ${row.status === 'resolved' ? 'tag-green' : 'tag-orange'}">
-                            ${row.status === 'resolved' ? '已解决' : '进行中'}
-                        </span>
-                    </td>
-                    <td>
-                        ${row.tags.map(tag => {
-                            let color = 'tag-blue';
-                            if (tag === 'VIP客户') color = 'tag-purple';
-                            if (tag === '紧急') color = 'tag-orange';
-                            return `<span class="tag ${color}" style="margin-right: 4px;">${tag}</span>`;
-                        }).join('')}
-                    </td>
-                    <td>
-                        <a href="javascript:void(0)" class="link-btn" onclick="viewMessages('${row.session_id}')">
-                            查看消息
-                        </a>
-                        <a href="javascript:void(0)" class="link-btn" onclick="viewMetadata('${row.session_id}')">
-                            查看元数据
-                        </a>
-                    </td>
-                </tr>
-            `).join('');
+            const categories = ['分类1', '分类2', '分类3', '分类4', '分类5'];
+            const agents = ['客服1', '客服2', '客服3', '客服4', '客服5'];
+            tbody.innerHTML = mockSessions.map(row => {
+                const sid = row.session_id;
+                const isNew = pickBySeed(sid + 'isnew', ['是', '否']);
+                const category = pickBySeed(sid + 'cat', categories);
+                const deviceOs = pickBySeed(sid + 'os', ['iOS', 'Android', 'Windows', 'macOS']);
+                const ip = genIp(sid);
+                const browser = pickBySeed(sid + 'br', ['Safari', 'Chrome', 'Edge', 'Firefox']);
+                const agent = pickBySeed(sid + 'agent', agents);
+                const statusTag = row.status === 'resolved'
+                    ? '<span class="tag tag-green">已解决</span>'
+                    : '<span class="tag tag-orange">进行中</span>';
+                const isNewTag = isNew === '是'
+                    ? '<span class="tag tag-blue">是</span>'
+                    : '<span class="tag tag-default">否</span>';
+                return `
+                    <tr class="data-row">
+                        <td><input type="checkbox" data-session="${sid}"></td>
+                        <td><span class="session-id" title="${sid}">${sid.substring(0, 20)}...</span></td>
+                        <td class="time-text">${row.created_at}</td>
+                        <td>${agent}</td>
+                        <td>${row.user_nickname}</td>
+                        <td>${statusTag}</td>
+                        <td>${isNewTag}</td>
+                        <td>${category}</td>
+                        <td>${deviceOs}</td>
+                        <td><span class="session-id">${ip}</span></td>
+                        <td>${browser}</td>
+                        <td><a href="javascript:void(0)" class="link-btn" onclick="viewConversation('${sid}', event)">查看</a></td>
+                    </tr>
+                `;
+            }).join('');
         }
+
+        // 以弹出层形式查看会话内容（锚定查看按钮，随页面滚动）
+        function viewConversation(sessionId, event) {
+            const session = mockSessions.find(s => s.session_id === sessionId);
+            if (!session) return;
+            const messages = generateMessages(session);
+            document.getElementById('convModalBody').innerHTML = messages.map(m => {
+                const role = m.from === 'visitor' ? '客户' : '客服';
+                return `<div class="msg-line">${m.timestamp} ${role}：${m.content}</div>`;
+            }).join('');
+            document.getElementById('convModalTitle').textContent = `会话内容（${sessionId}）`;
+            const popover = document.getElementById('conversationModal');
+            const rect = event.target.getBoundingClientRect();
+            const width = Math.min(560, window.innerWidth - 24);
+            let left = rect.left + window.scrollX;
+            if (left + width > window.scrollX + window.innerWidth - 12) {
+                left = window.scrollX + window.innerWidth - width - 12;
+            }
+            if (left < window.scrollX + 12) left = window.scrollX + 12;
+            popover.style.left = left + 'px';
+            popover.style.top = (rect.bottom + window.scrollY + 6) + 'px';
+            popover.classList.add('active');
+        }
+
+        function closeConversationModal() {
+            document.getElementById('conversationModal').classList.remove('active');
+        }
+
+        // 点击弹出层外部关闭
+        document.addEventListener('click', (e) => {
+            const popover = document.getElementById('conversationModal');
+            if (!popover || !popover.classList.contains('active')) return;
+            if (popover.contains(e.target)) return;
+            if (e.target.closest('.link-btn')) return;
+            closeConversationModal();
+        });
 
         // 全选功能
         function toggleSelectAll(checkbox) {
@@ -1119,38 +1096,6 @@
             } catch (e) {
                 alert('❌ 导出失败: ' + e.message);
             }
-        }
-
-        // 查看消息
-        function viewMessages(sessionId) {
-            const session = mockSessions.find(s => s.session_id === sessionId);
-            if (!session) return;
-            const messages = generateMessages(session);
-            const transcript = messages.map(m =>
-                `[${m.timestamp}] ${m.from === 'visitor' ? '👤客户' : '💬客服'}(${m.nickname}): ${m.content}`
-            ).join('\n');
-            alert(`💬 会话消息记录 (Get Messages)\n` +
-                  `会话ID: ${sessionId}\n` +
-                  `消息总数: ${messages.length}条\n` +
-                  `客户消息: ${messages.filter(m => m.from === 'visitor').length}条 / ` +
-                  `客服消息: ${messages.filter(m => m.from === 'operator').length}条\n\n${transcript}`);
-        }
-
-        // 查看元数据
-        function viewMetadata(sessionId) {
-            const session = mockSessions.find(s => s.session_id === sessionId);
-            if (!session) return;
-            const row = buildExportRow(session);
-            alert(`📋 会话元数据 (Get Metas)\n会话ID: ${sessionId}\n\n` +
-                  `【设备信息】\n操作系统: ${row.device_os} | 浏览器: ${row.device_browser} ${row.device_version}\n` +
-                  `引擎: ${row.device_engine} | 语言: ${row.device_lang}\n\n` +
-                  `【地理位置】\n${row.location_country} / ${row.location_region} / ${row.location_city}\n` +
-                  `时区: ${row.location_timezone} | IP: ${row.ip} | 坐标: ${row.location_coordinates}\n\n` +
-                  `【用户分段】${row.segments || '无'}\n【UTM来源】${row.utm_source}\n\n` +
-                  `【自定义字段 custom_fields】\n` +
-                  `微信昵称: ${row.cf_wechat}\n学员UID: ${row.cf_student_uid}\n` +
-                  `学员姓名: ${row.cf_student_name}\n创建平台: ${row.cf_platform}\n` +
-                  `平台工单号: ${row.cf_platform_ticket}\n回访状态: ${row.cf_callback_status}\n备注: ${row.cf_remark}`);
         }
 
         // 页面加载时渲染表格
